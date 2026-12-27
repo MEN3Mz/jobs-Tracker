@@ -1,177 +1,85 @@
-https://jobs-tracker-0ini.onrender.com/
-email : testuser@guc.edu.eg
-password :testuser
+# Jobzy · Internship discovery and application tracking
 
+![React 18](https://img.shields.io/badge/React-18-20232A?logo=react) ![Redux Toolkit](https://img.shields.io/badge/Redux_Toolkit-764ABC?logo=redux&logoColor=white) ![Node.js](https://img.shields.io/badge/Node.js-356B33?logo=nodedotjs&logoColor=white) ![Express](https://img.shields.io/badge/Express-222222?logo=express&logoColor=white) ![MongoDB](https://img.shields.io/badge/MongoDB-116149?logo=mongodb&logoColor=white)
 
-Jobzy — Scalable Job Tracking & Opportunity Platform
+Jobzy helps GUC and GIU students find internships and track their applications. Save a listing from the shared AIEF catalog, add a position you found elsewhere, and follow both in the same personal dashboard.
 
-Jobzy is a full-stack MERN application that helps users track job applications efficiently while enabling organizations and admins to publish and manage opportunities (internships, programs, etc.).
+[Open Jobzy on Render](https://jobs-tracker-0ini.onrender.com/) · [Local setup](#local-setup) · [Architecture](#architecture)
 
-It is designed with real-world backend architecture, secure APIs, and scalability in mind, going beyond a simple CRUD project into a production-style system.
+## From listing to decision
 
-🎯 Overview
+- **Find an internship.** Filter listings by major, target group, location, work type, compensation, and deadline.
+- **Save it once.** Jobzy checks your existing catalog saves against the listing ID or the company and position together.
+- **Track the outcome.** Add notes, search your records, and update each application as you submit it, interview, or receive a decision.
+- **Review your activity.** The dashboard groups personal records by status and charts the six most recent months with activity. Monthly counts use the date you added each record.
 
-Managing job applications and discovering opportunities are usually disconnected processes. Jobzy solves this by combining:
+Administrators can publish, edit, and remove catalog listings. Students manage their own application records independently.
 
-📌 Personal job tracking system
-🌍 Centralized opportunity platform
-🔐 Secure and role-based backend
+## Local setup
 
-This creates a unified experience for both users and organizations.
+You need Node.js, npm, a reachable MongoDB database, and SMTP access for verification emails. The [server manifest](package.json) declares Node.js `17.x`.
 
-✨ Key Features
-👤 User Functionality
-Secure authentication using JWT
-Add, update, and delete job applications
-Track applications with:
-Status (pending, interview, declined)
-Job type (full-time, internship, remote)
-Extended tracking fields:
-Application date
-Follow-up reminders
-Salary range
-Notes & external links
-Contact information
-Dashboard with job statistics and insights
-🏢 Admin / Opportunity Management
-Admin-only access to manage opportunities
-Create structured listings with:
-Target group / major
-Industry & location
-Work type & compensation
-Deadline tracking
-Advanced filtering system
-Pagination for handling large datasets
-🔎 Platform Capabilities
-Centralized discovery of internships/opportunities
-RESTful API design
-Secure route protection via middleware
-Scalable query handling (filters + pagination)
-🛠️ Tech Stack
-Frontend
-React.js
-Redux Toolkit (state management)
-React Router
-Axios
-React Toastify
-Backend
-Node.js
-Express.js
-MongoDB (Mongoose)
-Security & Middleware
-JWT Authentication
-Helmet (secure HTTP headers)
-XSS-Clean
-Express Rate Limit
-Custom error handling
-🏗️ System Design
-🔹 High-Level Architecture
+### 1. Configure the server
 
+Create `.env` beside [app.js](app.js). Fill in the blank values locally.
 
-Client (React)
+```dotenv
+# Local server and browser origin
+PORT=
+CLIENT_URL=
 
-   ↓
-   
-Redux Store (State Management)
- 
-   ↓
-   
-API Layer (Axios Requests)
-  
-   ↓
-   
-Express Server (REST API)
-  
-   ↓
-   
-MongoDB (Database)
+# Private database connection and token configuration
+MONGO_URI=
+JWT_SECRET=
+JWT_LIFETIME=
 
+# Server-side email configuration
+SMTP_HOST=
+SMTP_PORT=
+SMTP_USER=
+SMTP_PASS=
+EMAIL_FROM=
+```
 
-🔹 Backend Architecture
+For local use, set `PORT` to `5000` and `CLIENT_URL` to `http://localhost:5000` so verification links return to your app. Choose a JWT lifetime such as `1d`. Keep the database URI, signing secret, and SMTP credentials private.
 
-The backend follows a modular and scalable design pattern:
+### 2. Install, build, and start
 
-Routes → Controllers → Models → Database
-              ↓
-        Middleware Layer
-Key Design Principles
-Separation of concerns
-Reusable middleware (auth, error handling)
-Clean and maintainable folder structure
-Scalable API design
-🔹 Request Flow
-Client Request
-   ↓
-Authentication Middleware (JWT verification)
-   ↓
-Route Handler
-   ↓
-Controller Logic
-   ↓
-Database Query (Mongoose)
-   ↓
-Response (JSON)
-🔹 Database Design
-User Model
-name
-email
-password (hashed)
-role (user / admin)
-Job Model
-position
-company
-jobLocation
-status
-jobType
-applicationDate
-followUpDate
-salaryRange
-notes
-contactEmail / contactPhone
-Opportunity Model (AIEF)
-company
-link
-targetGroup / major
-workType
-compensation
-location
-industry
-deadline
-🔹 Filtering & Query System
+From the repository root, run
 
-The platform supports dynamic and scalable filtering:
+```bash
+npm ci
+npm --prefix client ci
+npm --prefix client run build
+npm start
+```
 
-Case-insensitive search (regex)
-Filtering by:
-job type
-status
-location
-industry
-Deadline logic:
-Active → deadline ≥ today
-Expired → deadline < today
-Pagination:
-page & limit
-Sorting:
-latest / oldest
+Express connects to MongoDB before listening and serves the React build from `client/build`. Rebuild the client after frontend changes to see them through Express.
 
-This design mimics real-world production APIs.
+### 3. Check the workflow
 
-🔐 Security Design
-JWT-based authentication
-Protected routes using middleware
-Role-based access control (admin vs user)
-Rate limiting for abuse prevention
-XSS and HTTP header protection
-📈 Scalability Considerations
-Implemented
-Pagination to reduce payload size
-Efficient query filtering
-Stateless authentication (JWT)
-Planned Improvements
-Docker containerization
-Cloud deployment (GCP / AWS)
-Email notification system
-Background job processing (scraping, updates)
-AI-powered recommendations
-Redis caching layer
+1. Open the [catalog API](http://localhost:5000/api/v1/aief). A fresh database can return an empty list. [Sample listings](aief-data.json) are available separately.
+2. Open the [landing page](http://localhost:5000/landing) and register with a university address ending in `guc.edu.eg` or `giu-uni.de`. Follow the verification link before signing in.
+3. Add a job manually, change its status, and refresh. Confirm the saved status appears in your tracker and the dashboard counts reflect the change.
+
+## Architecture
+
+```mermaid
+flowchart LR
+    Client[React and Redux Toolkit] -->|Axios| API[Express API]
+    API --> Auth[Account routes]
+    API -->|JWT required| Jobs[Personal applications]
+    API -->|Admin checks on writes| Catalog[AIEF listings]
+    Auth -->|Nodemailer| SMTP[SMTP server]
+    Auth --> DB[(MongoDB)]
+    Jobs --> DB
+    Catalog --> DB
+```
+
+| Layer | Implementation |
+| --- | --- |
+| [Client](client/src/App.js) | React Router handles navigation. Redux Toolkit manages state and Recharts displays application trends. |
+| [Accounts](routes/auth.js) | `/api/v1/auth` handles registration, email verification, login, and profile updates. |
+| [Applications](controllers/jobs.js) | `/api/v1/jobs` scopes records to the authenticated user. The `/stats` endpoint uses MongoDB aggregation. |
+| [Catalog](routes/AIEF.js) | `/api/v1/aief` supports public reads and restricts listing changes to admins. |
+| [Persistence](models/) | Mongoose models represent users, personal applications, and shared opportunities. |
